@@ -1,3 +1,4 @@
+import logging
 from typing import Annotated, List
 from fastapi import APIRouter, Depends, status
 from sqlalchemy.ext.asyncio import AsyncSession
@@ -14,6 +15,8 @@ from core.schemes.chat_schema import Chat as ChatSchema, CreateChat, ReadChat
 from core.schemes.create_message import ReadMessageChat
 from core.schemes.message_schema import ReadMessage
 
+logger = logging.getLogger(__name__)
+
 router = APIRouter(prefix="/chats", tags=["Chat"])
 
 
@@ -26,6 +29,7 @@ async def get_chat(
     session: Annotated[AsyncSession, Depends(helper_db.get_session)],
     id: int,
 ) -> ReadChat:
+    logger.info("Start router get chat")
     result = await get_chat_by_id(
         session=session,
         id=id,
@@ -41,6 +45,7 @@ async def get_chat(
 async def get_all(
     session: Annotated[AsyncSession, Depends(helper_db.get_session)],
 ) -> List[ChatSchema]:
+    logger.info("Start router get all chat")
     result = await get_all_chats(session=session)
     return [ChatSchema.model_validate(chat) for chat in result]
 
@@ -54,6 +59,7 @@ async def create_chat(
     session: Annotated[AsyncSession, Depends(helper_db.get_session)],
     data: CreateChat,
 ) -> ChatSchema:
+    logger.info("Router started, create chat")
     result = await create_new_chat(
         session=session,
         data=data,
@@ -71,6 +77,7 @@ async def create_message(
     id: int,
     data_message: ReadMessage,
 ) -> ReadMessageChat:
+    logger.info("Router started, creating a chat message.")
     chat = await chat_by_id(session=session, id=id)
     message = await create_new_message(
         session=session,
@@ -94,6 +101,7 @@ async def create_message(
 async def delete_chat(
     session: Annotated[AsyncSession, Depends(helper_db.get_session)], id: int
 ) -> None:
+    logger.info("The router is running, all messages and chat are deleted.")
     chat = await chat_by_id(session=session, id=id)
     await session.delete(chat)
     await session.commit()

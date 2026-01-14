@@ -60,6 +60,7 @@ async def get_chat_by_id(
     session: AsyncSession,
     id: int,
 ) -> ReadChat:
+    logger.info("Getting chat by id.")
     chat = await chat_by_id(session=session, id=id)
     list_message = await get_message_by_id_chat(session=session, id=id)
     list_message = [ReadMessage.model_validate(message) for message in list_message]
@@ -79,6 +80,7 @@ async def get_all_chats(session: AsyncSession) -> Sequence[Chat]:
 
 @handle_db_exceptions
 async def create_new_chat(session: AsyncSession, data: CreateChat) -> Chat:
+    logger.info("Get all chats.")
     stmt = select(Chat).where(Chat.title == data.title)
     chat = await session.scalar(stmt)
     if chat:

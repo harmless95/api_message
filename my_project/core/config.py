@@ -57,6 +57,7 @@ class Settings(BaseSettings):
     )
     db: DataBase
     run: Run = Run()
+    log: Logging = Logging()
 
 
 setting = Settings()

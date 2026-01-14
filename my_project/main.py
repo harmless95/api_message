@@ -1,3 +1,5 @@
+import logging
+
 import uvicorn
 
 from fastapi import FastAPI
@@ -6,6 +8,15 @@ from contextlib import asynccontextmanager
 from core.config import setting
 from core.model import helper_db
 from api.routers.chat import router
+
+logging.basicConfig(
+    level=setting.log.log_level,
+    format=setting.log.log_format,
+    handlers=[
+        logging.FileHandler("app.log"),
+        logging.StreamHandler(),
+    ],
+)
 
 
 @asynccontextmanager
