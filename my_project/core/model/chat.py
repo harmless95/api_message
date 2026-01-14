@@ -11,12 +11,15 @@ if TYPE_CHECKING:
 
 
 class Chat(Base, IdPrKey):
-    title: Mapped[str] = mapped_column(String, nullable=False)
+    title: Mapped[str] = mapped_column(String(200), nullable=False)
     created_at: Mapped[datetime] = mapped_column(
         TIMESTAMP(timezone=True),
         default=lambda: datetime.now(timezone.utc),
         nullable=False,
     )
     list_message: Mapped[list["Message"]] = relationship(
-        "Message", back_populates="chat"
+        "Message",
+        back_populates="chat",
+        cascade="all, delete",
+        single_parent=True,
     )
