@@ -5,6 +5,7 @@ from contextlib import asynccontextmanager
 
 from core.config import setting
 from core.model import helper_db
+from api.routers.chat import router
 
 
 @asynccontextmanager
@@ -16,6 +17,7 @@ async def lifespan(app: FastAPI):
 
 
 app_main = FastAPI()
+app_main.include_router(router=router)
 
 
 @app_main.get("/")
