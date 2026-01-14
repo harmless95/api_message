@@ -1,29 +1,37 @@
-from typing import List
 from datetime import datetime
-from pydantic import BaseModel, ConfigDict
+from typing import List, Optional
 
-from .message_schema import Message, UpdateMessage
+from pydantic import BaseModel, ConfigDict, Field
+from .message_schema import ReadMessage
 
 
 class Chat(BaseModel):
     id: int
-    title: str
+    title: str = Field(
+        min_length=1,
+        max_length=200,
+    )
     created_at: datetime
-    list_message: List["Message"] = []
 
-    model_config = ConfigDict(from_attributes=True)
-
-
-class UpdateChat(BaseModel):
-    title: str | None = None
-    created_at: datetime | None = None
-    list_message: List["UpdateMessage"] | None = None
-
-    model_config = ConfigDict(from_attributes=True)
+    model_config = ConfigDict(from_attributes=True, str_strip_whitespace=True)
 
 
 class CreateChat(BaseModel):
-    title: str
-    created_at: datetime
+    title: str = Field(
+        min_length=1,
+        max_length=200,
+    )
 
-    model_config = ConfigDict(from_attributes=True)
+    model_config = ConfigDict(from_attributes=True, str_strip_whitespace=True)
+
+
+class ReadChat(BaseModel):
+    id: int
+    title: str = Field(
+        min_length=1,
+        max_length=200,
+    )
+    created_at: datetime
+    list_message: List[Optional["ReadMessage"]]
+
+    model_config = ConfigDict(from_attributes=True, str_strip_whitespace=True)
