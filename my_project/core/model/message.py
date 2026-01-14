@@ -12,7 +12,7 @@ if TYPE_CHECKING:
 
 class Message(Base, IdPrKey):
     chat_id: Mapped[int] = mapped_column(ForeignKey("chats.id"))
-    text: Mapped[str] = mapped_column(String, nullable=False)
+    text: Mapped[str] = mapped_column(String(5000), nullable=False)
     created_at: Mapped[datetime] = mapped_column(
         TIMESTAMP(timezone=True),
         default=lambda: datetime.now(timezone.utc),

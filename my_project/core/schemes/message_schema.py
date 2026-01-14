@@ -1,30 +1,23 @@
-from typing import Optional
 from datetime import datetime
-from pydantic import BaseModel, ConfigDict
 
-from .chat_schema import Chat, UpdateChat, CreateChat
+from pydantic import BaseModel, ConfigDict, Field
 
 
 class Message(BaseModel):
     id: int
-    text: str
+    text: str = Field(
+        min_length=1,
+        max_length=5000,
+    )
     created_at: datetime
-    chat: Optional["Chat"]
 
-    model_config = ConfigDict(from_attributes=True)
-
-
-class UpdateMessage(BaseModel):
-    text: str | None = None
-    created_at: datetime | None = None
-    chat: Optional["UpdateChat"] | None = None
-
-    model_config = ConfigDict(from_attributes=True)
+    model_config = ConfigDict(from_attributes=True, str_strip_whitespace=True)
 
 
-class CreateMessage(BaseModel):
-    text: str
-    created_at: datetime
-    chat: Optional["CreateChat"]
+class ReadMessage(BaseModel):
+    text: str = Field(
+        min_length=1,
+        max_length=5000,
+    )
 
-    model_config = ConfigDict(from_attributes=True)
+    model_config = ConfigDict(from_attributes=True, str_strip_whitespace=True)
