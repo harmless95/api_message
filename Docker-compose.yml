@@ -1,0 +1,42 @@
+services:
+  app_chat:
+    build:
+      dockerfile: my_project/Dockerfile
+      context: .
+    container_name: app_chat
+    environment:
+      APP_CONFIG__DB__URL: "postgresql+asyncpg://${POSTGRES_USER:?Error: POSTGRES_USER not set}:${POSTGRES_PASSWORD:?Error: POSTGRES_PASSWORD not set}@pg_chat:5432/${POSTGRES_DB:?Error: POSTGRES_DB not set}"
+      APP_CONFIG__DB__ECHO: ${POSTGRES_ECHO}
+    ports:
+      - "8000:8000"
+    depends_on:
+      pg_chat:
+        condition: service_healthy
+    networks:
+      - backend_network
+
+  pg_chat:
+    image: postgres:latest
+    container_name: pg_chat
+    environment:
+      POSTGRES_DB: ${POSTGRES_DB}
+      POSTGRES_USER: ${POSTGRES_USER}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
+    ports:
+      - "5432:5432"
+    volumes:
+      - ./postgresql-data:/var/lib/postgresql
+    healthcheck:
+      test: [ "CMD-SHELL", "pg_isready -U ${POSTGRES_USER} -d ${POSTGRES_DB}" ]
+      interval: 5s
+      timeout: 3s
+      retries: 3
+    networks:
+      - backend_network
+
+networks:
+  backend_network:
+    driver: bridge
+
+volumes:
+  postgresql-data:
